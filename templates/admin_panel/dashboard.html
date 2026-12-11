@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - AI Resume Analyzer{% endblock %}
+{% block page_heading %}Administrator Control Center{% endblock %}
+
+{% block content %}
+{% include 'admin_panel/nav.html' %}
+
+<div class="row g-3 g-lg-4 mb-4">
+    <div class="col-sm-6 col-xl-2">
+        <div class="saas-card p-3 h-100">
+            <div class="small text-muted">Total Users</div>
+            <div class="stat-value">{{ total_users }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-2">
+        <div class="saas-card p-3 h-100">
+            <div class="small text-muted">Resumes</div>
+            <div class="stat-value">{{ total_resumes }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-2">
+        <div class="saas-card p-3 h-100">
+            <div class="small text-muted">Analyses</div>
+            <div class="stat-value">{{ total_analyses }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-2">
+        <div class="saas-card p-3 h-100">
+            <div class="small text-muted">Jobs Listed</div>
+            <div class="stat-value">{{ total_jobs }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-2">
+        <div class="saas-card p-3 h-100">
+            <div class="small text-muted">Applications</div>
+            <div class="stat-value">{{ total_applications }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-2">
+        <div class="saas-card p-3 h-100">
+            <div class="small text-muted">Avg ATS</div>
+            <div class="stat-value text-indigo">{{ avg_ats_score }}%</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="saas-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0">Recent User Registrations</h6>
+                <a href="{% url 'core:admin_users' %}" class="small text-indigo text-decoration-none">All Users</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in recent_users %}
+                        <tr>
+                            <td class="fw-semibold">{{ u.profile.full_name|default:u.username }}</td>
+                            <td>{{ u.email|default:"-" }}</td>
+                            <td><span class="badge bg-light text-dark border">{{ u.profile.get_role_display }}</span></td>
+                            <td class="text-muted">{{ u.date_joined|date:"M d, Y" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="saas-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h6 class="fw-bold mb-0">Recent Platform Analyses</h6>
+                <a href="{% url 'core:admin_analytics' %}" class="small text-indigo text-decoration-none">Analytics</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>User</th>
+                            <th>Target Role</th>
+                            <th>ATS</th>
+                            <th>Mode</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in recent_analyses %}
+                        <tr>
+                            <td>{{ a.user.username }}</td>
+                            <td>{{ a.target_role }}</td>
+                            <td><span class="badge bg-primary-subtle text-primary">{{ a.ats_score }}%</span></td>
+                            <td>{{ a.get_analysis_mode_display }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-muted">No analyses recorded yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

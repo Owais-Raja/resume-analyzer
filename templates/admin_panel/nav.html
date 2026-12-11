@@ -1,0 +1,19 @@
+<div class="saas-card p-3 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'core:admin_dashboard' %}" class="btn btn-sm {% if request.resolver_match.url_name == 'admin_dashboard' %}btn-brand{% else %}btn-light border{% endif %}">
+            <i class="bi bi-speedometer me-1"></i>Overview
+        </a>
+        <a href="{% url 'core:admin_users' %}" class="btn btn-sm {% if request.resolver_match.url_name == 'admin_users' %}btn-brand{% else %}btn-light border{% endif %}">
+            <i class="bi bi-people me-1"></i>Manage Users
+        </a>
+        <a href="{% url 'core:admin_jobs' %}" class="btn btn-sm {% if request.resolver_match.url_name == 'admin_jobs' %}btn-brand{% else %}btn-light border{% endif %}">
+            <i class="bi bi-briefcase me-1"></i>Manage Jobs
+        </a>
+        <a href="{% url 'core:admin_analytics' %}" class="btn btn-sm {% if request.resolver_match.url_name == 'admin_analytics' %}btn-brand{% else %}btn-light border{% endif %}">
+            <i class="bi bi-graph-up me-1"></i>Analytics
+        </a>
+    </div>
+    <a href="/django-admin/" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-sliders me-1"></i>Django Admin
+    </a>
+</div>

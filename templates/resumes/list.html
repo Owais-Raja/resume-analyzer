@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}My Resumes - AI Resume Analyzer{% endblock %}
+{% block page_heading %}My Resumes &amp; Version Management{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h4 class="fw-bold mb-1">Uploaded Resume Versions</h4>
+        <p class="text-muted small mb-0">Manage multiple resume versions, inspect extracted sections, or launch ATS analyses.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'analyzer:compare' %}" class="btn btn-outline-brand">
+            <i class="bi bi-arrow-left-right me-1"></i> Compare Reports
+        </a>
+        <a href="{% url 'resumes:upload' %}" class="btn btn-brand">
+            <i class="bi bi-cloud-arrow-up me-1"></i> Upload New Resume
+        </a>
+    </div>
+</div>
+
+{% if resumes %}
+<div class="row g-4">
+    {% for resume in resumes %}
+    <div class="col-md-6 col-xl-4">
+        <div class="saas-card saas-card-hover p-4 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div class="d-flex align-items-center gap-2">
+                    <div class="icon-badge"><i class="bi {% if resume.file_type == 'pdf' %}bi-file-earmark-pdf{% else %}bi-file-earmark-word{% endif %}"></i></div>
+                    <div>
+                        <span class="badge bg-primary-subtle text-primary rounded-pill">Version {{ resume.version }}</span>
+                        <span class="badge bg-light text-muted border text-uppercase">{{ resume.file_type }}</span>
+                    </div>
+                </div>
+                {% if resume.latest_analysis %}
+                    <span class="badge bg-brand-gradient rounded-pill px-3 py-2">{{ resume.latest_analysis.ats_score }}% ATS</span>
+                {% endif %}
+            </div>
+
+            <h5 class="fw-bold mb-1">{{ resume.title }}</h5>
+            <div class="small text-muted mb-3">
+                <div><i class="bi bi-paperclip me-1"></i>{{ resume.original_filename }} ({{ resume.file_size_kb }})</div>
+                <div><i class="bi bi-calendar3 me-1"></i>Uploaded {{ resume.uploaded_at|date:"M d, Y H:i" }}</div>
+            </div>
+
+            {% if resume.is_scanned %}
+                <div class="alert alert-warning small py-2 mb-3">
+                    <i class="bi bi-exclamation-triangle me-1"></i>Scanned PDF detected (OCR required).
+                </div>
+            {% else %}
+                <div class="mb-3">
+                    <div class="small fw-semibold text-muted mb-1">Extracted Skills ({{ resume.extracted_skills|length }})</div>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for skill in resume.extracted_skills|slice:":6" %}
+                            <span class="skill-chip skill-chip-neutral">{{ skill }}</span>
+                        {% empty %}
+                            <span class="text-muted small">No skills detected automatically.</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+
+            <div class="mt-auto pt-3 border-top d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                <div class="d-flex gap-2">
+                    <a href="{% url 'resumes:detail' resume.pk %}" class="btn btn-sm btn-light border">Details</a>
+                    {% if not resume.is_scanned %}
+                        <a href="{% url 'analyzer:start' resume.pk %}" class="btn btn-sm btn-brand">Analyze</a>
+                    {% endif %}
+                </div>
+                <div class="d-flex gap-1">
+                    <a href="{% url 'resumes:download' resume.pk %}" class="btn btn-sm btn-light border" title="Download"><i class="bi bi-download"></i></a>
+                    <form method="post" action="{% url 'resumes:delete' resume.pk %}" onsubmit="return confirm('Delete this resume and its associated analysis reports?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="saas-card p-5 text-center">
+    <div class="icon-badge mx-auto mb-3"><i class="bi bi-file-earmark-plus"></i></div>
+    <h5 class="fw-bold mb-2">No Resumes Uploaded Yet</h5>
+    <p class="text-muted small mb-4">Upload a PDF or DOCX resume (up to 5 MB) to extract your profile and generate an ATS report.</p>
+    <a href="{% url 'resumes:upload' %}" class="btn btn-brand">Upload Your First Resume</a>
+</div>
+{% endif %}
+{% endblock %}

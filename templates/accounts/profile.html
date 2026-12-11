@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile &amp; Settings - AI Resume Analyzer{% endblock %}
+{% block page_heading %}Profile &amp; Career Preferences{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="saas-card p-4 text-center">
+            {% if profile.profile_picture %}
+                <img src="{{ profile.profile_picture.url }}" alt="{{ profile.full_name }}" class="rounded-circle object-fit-cover mb-3 border" style="width: 110px; height: 110px;">
+            {% else %}
+                <div class="brand-logo-mark mx-auto mb-3" style="width: 96px; height: 96px; font-size: 2.3rem; border-radius: 50%;">
+                    {{ profile.full_name|default:user.username|slice:":1"|upper }}
+                </div>
+            {% endif %}
+            <h5 class="fw-bold mb-1">{{ profile.full_name|default:user.username }}</h5>
+            <p class="text-muted small mb-2">{{ profile.email }}</p>
+            <span class="badge rounded-pill {% if profile.is_admin_role %}bg-primary-subtle text-primary{% else %}bg-light text-dark border{% endif %} px-3 py-2 mb-3">
+                {{ profile.get_role_display }}
+            </span>
+
+            <div class="text-start border-top pt-3 small">
+                <div class="d-flex justify-content-between py-1">
+                    <span class="text-muted">Preferred Role</span>
+                    <span class="fw-semibold">{{ profile.preferred_role|default:"Not set" }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-1">
+                    <span class="text-muted">Location</span>
+                    <span class="fw-semibold">{{ profile.preferred_location|default:"Not set" }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-1">
+                    <span class="text-muted">Experience</span>
+                    <span class="fw-semibold">{{ profile.experience_level|default:"Not set" }}</span>
+                </div>
+                <div class="d-flex justify-content-between py-1">
+                    <span class="text-muted">Work Mode</span>
+                    <span class="fw-semibold">{{ profile.work_mode_preference|default:"Any" }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="saas-card p-4 mb-4">
+            <h5 class="fw-bold mb-3"><i class="bi bi-person-lines-fill text-indigo me-2"></i>Edit Profile &amp; Career Preferences</h5>
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_profile">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Full Name</label>
+                        {{ profile_form.full_name }}
+                        {% if profile_form.full_name.errors %}<div class="text-danger small">{{ profile_form.full_name.errors|join:", " }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Email</label>
+                        {{ profile_form.email }}
+                        {% if profile_form.email.errors %}<div class="text-danger small">{{ profile_form.email.errors|join:", " }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Phone</label>
+                        {{ profile_form.phone }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Profile Picture</label>
+                        {{ profile_form.profile_picture }}
+                        {% if profile_form.profile_picture.errors %}<div class="text-danger small">{{ profile_form.profile_picture.errors|join:", " }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Preferred Job Role</label>
+                        {{ profile_form.preferred_role }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Preferred Location</label>
+                        {{ profile_form.preferred_location }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Experience Level</label>
+                        {{ profile_form.experience_level }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Work Mode</label>
+                        {{ profile_form.work_mode_preference }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Expected Salary</label>
+                        {{ profile_form.expected_salary }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Key Skills (comma-separated)</label>
+                        {{ profile_form.skills }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Education</label>
+                        {{ profile_form.education }}
+                    </div>
+                </div>
+                <div class="mt-4 d-flex justify-content-end">
+                    <button type="submit" class="btn btn-brand">
+                        <i class="bi bi-check2-circle me-1"></i> Save Profile
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="saas-card p-4" id="security-settings">
+            <h5 class="fw-bold mb-3"><i class="bi bi-shield-lock text-indigo me-2"></i>Password &amp; Security Settings</h5>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="action" value="change_password">
+                <div class="row g-3">
+                    {% for field in password_form %}
+                    <div class="col-md-12">
+                        <label for="{{ field.id_for_label }}" class="form-label small fw-semibold">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}<div class="form-text small">{{ field.help_text|safe }}</div>{% endif %}
+                        {% if field.errors %}<div class="text-danger small mt-1">{{ field.errors|join:", " }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="mt-4 d-flex justify-content-end">
+                    <button type="submit" class="btn btn-outline-brand">
+                        <i class="bi bi-key me-1"></i> Update Password
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

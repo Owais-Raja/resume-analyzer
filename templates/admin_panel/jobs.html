@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Job Management - AI Resume Analyzer{% endblock %}
+{% block page_heading %}Admin: Job Listings Management{% endblock %}
+
+{% block content %}
+{% include 'admin_panel/nav.html' %}
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="saas-card p-4">
+            <h5 class="fw-bold mb-3">{% if editing_job %}Edit Job Listing{% else %}Add New Job Listing{% endif %}</h5>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% if editing_job %}
+                    <input type="hidden" name="job_id" value="{{ editing_job.pk }}">
+                {% endif %}
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Job Title</label>
+                    {{ form.title }}
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Company</label>
+                        {{ form.company }}
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Category</label>
+                        {{ form.category }}
+                    </div>
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Location</label>
+                        {{ form.location }}
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Work Mode</label>
+                        {{ form.work_mode }}
+                    </div>
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Employment Type</label>
+                        {{ form.employment_type }}
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label small fw-semibold">Experience Label</label>
+                        {{ form.experience }}
+                    </div>
+                </div>
+                <div class="row g-2 mb-2">
+                    <div class="col-4">
+                        <label class="form-label small fw-semibold">Min Years</label>
+                        {{ form.experience_years_min }}
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small fw-semibold">Salary Range</label>
+                        {{ form.salary_range }}
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label small fw-semibold">Min Salary ($)</label>
+                        {{ form.salary_min }}
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Required Skills (comma-separated)</label>
+                    {{ form.required_skills_text }}
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Education Requirement</label>
+                    {{ form.education_requirement }}
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Application URL</label>
+                    {{ form.application_url }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Description</label>
+                    {{ form.description }}
+                </div>
+                <div class="d-flex gap-4 mb-3 small">
+                    <div class="form-check">
+                        {{ form.is_sample }}
+                        <label class="form-check-label">Mark as Sample Opportunity</label>
+                    </div>
+                    <div class="form-check">
+                        {{ form.is_active }}
+                        <label class="form-check-label">Active</label>
+                    </div>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-brand flex-grow-1">
+                        {% if editing_job %}Update Job{% else %}Create Job{% endif %}
+                    </button>
+                    {% if editing_job %}
+                        <a href="{% url 'core:admin_jobs' %}" class="btn btn-light border">Cancel</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="saas-card p-4">
+            <h5 class="fw-bold mb-3">All Job Listings ({{ jobs_list|length }})</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Job &amp; Company</th>
+                            <th>Category</th>
+                            <th>Mode</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for job in jobs_list %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold">{{ job.title }}</div>
+                                <div class="text-muted">{{ job.company }} &bull; {{ job.location }}</div>
+                            </td>
+                            <td>{{ job.category }}</td>
+                            <td>{{ job.work_mode }}</td>
+                            <td>
+                                {% if job.is_active %}
+                                    <span class="badge bg-success-subtle text-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-secondary-subtle text-secondary">Hidden</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="?edit={{ job.pk }}" class="btn btn-sm btn-light border"><i class="bi bi-pencil"></i></a>
+                                    <form method="post" action="{% url 'core:admin_job_delete' job.pk %}" onsubmit="return confirm('Delete this job listing?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-muted">No jobs created yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

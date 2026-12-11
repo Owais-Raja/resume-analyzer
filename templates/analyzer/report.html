@@ -1,0 +1,296 @@
+{% extends 'base.html' %}
+
+{% block title %}Analysis Report: {{ resume.title }} - AI Resume Analyzer{% endblock %}
+{% block page_heading %}Resume Analysis Report{% endblock %}
+
+{% block content %}
+<!-- Report Header Banner -->
+<div class="saas-card p-4 mb-4">
+    <div class="row align-items-center gy-4">
+        <div class="col-md-auto text-center">
+            <div class="ats-ring-wrapper">
+                <svg class="ats-ring-svg" viewBox="0 0 128 128">
+                    <circle class="ats-ring-bg" cx="64" cy="64" r="54"></circle>
+                    <circle class="ats-ring-progress"
+                            cx="64" cy="64" r="54"
+                            stroke="{% if analysis.ats_score >= 75 %}#10b981{% elif analysis.ats_score >= 55 %}#4f46e5{% else %}#f59e0b{% endif %}"
+                            stroke-dasharray="339.292"
+                            stroke-dashoffset="{{ stroke_dashoffset }}"></circle>
+                </svg>
+                <div class="ats-ring-label">
+                    <div class="fs-2 fw-bold text-navy lh-1">{{ analysis.ats_score }}</div>
+                    <div class="text-muted" style="font-size: 0.72rem;">/ 100 EST.</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-1">{{ analysis.target_role }}</span>
+                {% if analysis.is_demo_mode %}
+                    <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle rounded-pill px-3 py-1">
+                        <i class="bi bi-stars me-1"></i>DEMO MODE
+                    </span>
+                {% else %}
+                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">
+                        <i class="bi bi-lightning-charge-fill me-1"></i>Grok AI
+                    </span>
+                {% endif %}
+                <span class="text-muted small">{{ analysis.created_at|date:"M d, Y H:i" }}</span>
+            </div>
+            <h4 class="fw-bold mb-1">{{ resume.title }} <span class="text-muted fw-normal fs-6">(v{{ resume.version }})</span></h4>
+            <p class="text-secondary small mb-2">{{ analysis.summary }}</p>
+            <div class="small text-muted">
+                <i class="bi bi-info-circle me-1"></i>
+                <strong>Estimate Disclaimer:</strong> This ATS compatibility score is an estimated compatibility indicator, not an official score from any specific ATS vendor.
+            </div>
+        </div>
+        <div class="col-md-auto d-flex flex-column gap-2">
+            <a href="{% url 'analyzer:report_pdf' analysis.pk %}" class="btn btn-brand">
+                <i class="bi bi-file-earmark-pdf me-1"></i> Download PDF
+            </a>
+            <a href="{% url 'jobs:match' %}" class="btn btn-outline-brand">
+                <i class="bi bi-briefcase me-1"></i> Match Jobs
+            </a>
+            <a href="{% url 'analyzer:compare' %}" class="btn btn-light border btn-sm">
+                <i class="bi bi-arrow-left-right me-1"></i> Compare Versions
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Navigation Tabs -->
+<ul class="nav nav-pills gap-2 mb-4" id="reportTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active rounded-pill px-4" data-bs-toggle="pill" data-bs-target="#tab-overview" type="button">Overview</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link rounded-pill px-4" data-bs-toggle="pill" data-bs-target="#tab-ats" type="button">ATS Score</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link rounded-pill px-4" data-bs-toggle="pill" data-bs-target="#tab-skills" type="button">Skills</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link rounded-pill px-4" data-bs-toggle="pill" data-bs-target="#tab-keywords" type="button">Keywords</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link rounded-pill px-4" data-bs-toggle="pill" data-bs-target="#tab-suggestions" type="button">Suggestions</button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link rounded-pill px-4" data-bs-toggle="pill" data-bs-target="#tab-extracted" type="button">Extracted Resume Information</button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <!-- Tab 1: Overview -->
+    <div class="tab-pane fade show active" id="tab-overview">
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="saas-card p-4 h-100">
+                    <h6 class="fw-bold text-success mb-3"><i class="bi bi-check-circle-fill me-2"></i>Key Strengths</h6>
+                    <ul class="small lh-lg mb-0 ps-3">
+                        {% for s in analysis.strengths %}
+                            <li class="mb-2">{{ s }}</li>
+                        {% empty %}
+                            <li class="text-muted">No specific strengths highlighted.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="saas-card p-4 h-100">
+                    <h6 class="fw-bold text-danger mb-3"><i class="bi bi-exclamation-triangle-fill me-2"></i>Areas for Improvement</h6>
+                    <ul class="small lh-lg mb-0 ps-3">
+                        {% for w in analysis.weaknesses %}
+                            <li class="mb-2">{{ w }}</li>
+                        {% empty %}
+                            <li class="text-muted">No major weaknesses flagged.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab 2: ATS Score & Section-Wise Breakdown -->
+    <div class="tab-pane fade" id="tab-ats">
+        <div class="saas-card p-4">
+            <h6 class="fw-bold mb-4">Section-wise Quality &amp; ATS Breakdown</h6>
+            <div class="row g-4">
+                {% for section, score in analysis.section_scores.items %}
+                <div class="col-md-6">
+                    <div class="p-3 rounded-3 border bg-light">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-semibold text-capitalize">{{ section }}</span>
+                            <span class="fw-bold text-indigo">{{ score }}/100</span>
+                        </div>
+                        <div class="progress" style="height: 10px;">
+                            <div class="progress-bar bg-brand-gradient" style="width: {{ score }}%;"></div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab 3: Skills -->
+    <div class="tab-pane fade" id="tab-skills">
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="saas-card p-4 h-100">
+                    <h6 class="fw-bold text-success mb-3">Matched Role Skills ({{ analysis.matched_skills|length }})</h6>
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        {% for skill in analysis.matched_skills %}
+                            <span class="skill-chip skill-chip-matched"><i class="bi bi-check2"></i>{{ skill }}</span>
+                        {% empty %}
+                            <span class="text-muted small">No matched role skills found in resume.</span>
+                        {% endfor %}
+                    </div>
+                    <h6 class="fw-bold mb-2 small text-muted text-uppercase">Detected Technical Skills</h6>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        {% for skill in analysis.technical_skills %}
+                            <span class="skill-chip skill-chip-neutral">{{ skill }}</span>
+                        {% empty %}
+                            <span class="text-muted small">None listed.</span>
+                        {% endfor %}
+                    </div>
+                    <h6 class="fw-bold mb-2 small text-muted text-uppercase">Detected Soft Skills</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for skill in analysis.soft_skills %}
+                            <span class="skill-chip skill-chip-soft">{{ skill }}</span>
+                        {% empty %}
+                            <span class="text-muted small">None explicitly detected.</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="saas-card p-4 h-100">
+                    <h6 class="fw-bold text-danger mb-3">Missing Skills for {{ analysis.target_role }} ({{ analysis.missing_skills|length }})</h6>
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        {% for skill in analysis.missing_skills %}
+                            <span class="skill-chip skill-chip-missing"><i class="bi bi-x"></i>{{ skill }}</span>
+                        {% empty %}
+                            <span class="text-muted small">Great! No major skill gaps detected.</span>
+                        {% endfor %}
+                    </div>
+                    <h6 class="fw-bold text-indigo mb-2 small text-uppercase">Recommended Skills to Learn or Highlight</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for skill in analysis.recommended_skills %}
+                            <span class="skill-chip skill-chip-neutral">{{ skill }}</span>
+                        {% empty %}
+                            <span class="text-muted small">No additional recommendations.</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab 4: Keywords -->
+    <div class="tab-pane fade" id="tab-keywords">
+        <div class="saas-card p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h6 class="fw-bold mb-0">Keyword Relevance Analysis</h6>
+                <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">
+                    Keyword Relevance Score: {{ analysis.keywords.relevance_score|default:0 }}%
+                </span>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <h6 class="fw-bold small text-success text-uppercase mb-2">Found Keywords</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for kw in analysis.keywords.found %}
+                            <span class="skill-chip skill-chip-matched">{{ kw }}</span>
+                        {% empty %}
+                            <span class="text-muted small">None found.</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="fw-bold small text-danger text-uppercase mb-2">Missing Keywords</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for kw in analysis.keywords.missing %}
+                            <span class="skill-chip skill-chip-missing">{{ kw }}</span>
+                        {% empty %}
+                            <span class="text-muted small">None missing.</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="fw-bold small text-indigo text-uppercase mb-2">Suggested Keywords</h6>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for kw in analysis.keywords.suggested %}
+                            <span class="skill-chip skill-chip-neutral">{{ kw }}</span>
+                        {% empty %}
+                            <span class="text-muted small">None suggested.</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab 5: Suggestions -->
+    <div class="tab-pane fade" id="tab-suggestions">
+        <div class="saas-card p-4">
+            <h6 class="fw-bold mb-3"><i class="bi bi-lightbulb text-warning me-2"></i>Practical Improvement Suggestions</h6>
+            <div class="d-flex flex-column gap-3">
+                {% for tip in analysis.suggestions %}
+                <div class="p-3 rounded-3 bg-light border d-flex gap-3 align-items-start">
+                    <span class="badge bg-brand-gradient rounded-pill">{{ forloop.counter }}</span>
+                    <div class="small lh-lg">{{ tip }}</div>
+                </div>
+                {% empty %}
+                <p class="text-muted small mb-0">No additional suggestions generated.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab 6: Extracted Resume Info -->
+    <div class="tab-pane fade" id="tab-extracted">
+        <div class="saas-card p-4">
+            <h6 class="fw-bold mb-3">Extracted Resume Information (Grounded Strictly in Uploaded File)</h6>
+            <div class="row g-3 small mb-3">
+                <div class="col-md-4"><strong>Name:</strong> {{ parsed.full_name|default:"Not detected" }}</div>
+                <div class="col-md-4"><strong>Email:</strong> {{ parsed.email|default:"Not detected" }}</div>
+                <div class="col-md-4"><strong>Phone:</strong> {{ parsed.phone|default:"Not detected" }}</div>
+            </div>
+            <div class="mb-3 small">
+                <strong>Summary:</strong>
+                <div class="bg-light p-3 rounded-3 mt-1">{{ parsed.professional_summary|default:"Not detected" }}</div>
+            </div>
+            <div class="row g-3 small">
+                <div class="col-md-6">
+                    <strong>Experience:</strong>
+                    <ul class="ps-3 mt-1">
+                        {% for item in parsed.work_experience %}<li>{{ item }}</li>{% empty %}<li class="text-muted list-unstyled">None detected</li>{% endfor %}
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <strong>Education:</strong>
+                    <ul class="ps-3 mt-1">
+                        {% for item in parsed.education %}<li>{{ item }}</li>{% empty %}<li class="text-muted list-unstyled">None detected</li>{% endfor %}
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <strong>Projects:</strong>
+                    <ul class="ps-3 mt-1">
+                        {% for item in parsed.projects %}<li>{{ item }}</li>{% empty %}<li class="text-muted list-unstyled">None detected</li>{% endfor %}
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <strong>Certifications &amp; Achievements:</strong>
+                    <ul class="ps-3 mt-1">
+                        {% for item in parsed.certifications %}<li>{{ item }}</li>{% endfor %}
+                        {% for item in parsed.achievements %}<li>{{ item }}</li>{% endfor %}
+                        {% if not parsed.certifications and not parsed.achievements %}<li class="text-muted list-unstyled">None detected</li>{% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

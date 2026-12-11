@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Recommended Jobs - AI Resume Analyzer{% endblock %}
+{% block page_heading %}Recommended Jobs{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-1">Top Recommended Opportunities</h4>
+        <p class="text-muted small mb-0">Ranked by compatibility with your uploaded resume. Sample listings are clearly labeled.</p>
+    </div>
+    <a href="{% url 'jobs:match' %}" class="btn btn-brand"><i class="bi bi-sliders me-1"></i>Refine Preferences</a>
+</div>
+
+{% if matches %}
+<div class="row g-4">
+    {% for m in matches %}
+    <div class="col-md-6">
+        <div class="saas-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div>
+                    {% if m.job.is_sample %}<span class="badge bg-info-subtle text-info-emphasis rounded-pill mb-1">Sample Opportunity</span>{% endif %}
+                    <h5 class="fw-bold mb-0">{{ m.job.title }}</h5>
+                    <div class="small text-indigo">{{ m.job.company }} &bull; {{ m.job.location }}</div>
+                </div>
+                <span class="badge bg-brand-gradient rounded-pill px-3 py-2">{{ m.match_score }}% Match</span>
+            </div>
+            <p class="small text-secondary my-3">{{ m.job.description|truncatewords:25 }}</p>
+            <div class="d-flex justify-content-between align-items-center">
+                <a href="{% url 'jobs:detail' m.job.pk %}" class="btn btn-sm btn-outline-brand">View Match Details</a>
+                <a href="{% url 'applications:add' %}?job_id={{ m.job.pk }}" class="btn btn-sm btn-light border">Track Application</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="saas-card p-5 text-center">
+    <p class="text-muted mb-3">Upload a resume and run the Job Matcher to see personalized job recommendations.</p>
+    <a href="{% url 'jobs:match' %}" class="btn btn-brand">Go to Job Matcher</a>
+</div>
+{% endif %}
+{% endblock %}

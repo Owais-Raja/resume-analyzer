@@ -1,0 +1,76 @@
+{% if is_app_topbar %}
+<header class="app-topbar d-flex align-items-center justify-content-between gap-3">
+    <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-light border d-lg-none" type="button" id="sidebarToggleBtn" aria-label="Toggle navigation">
+            <i class="bi bi-list fs-5"></i>
+        </button>
+        <div>
+            <h5 class="mb-0 fw-bold">{% block page_heading %}Workspace{% endblock %}</h5>
+        </div>
+    </div>
+    <div class="d-flex align-items-center gap-2 gap-md-3">
+        {% if AI_DEMO_MODE %}
+            <span class="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-2 d-none d-sm-inline-flex align-items-center gap-1" title="Running deterministic demo mode because xAI Grok API key is unavailable or AI_DEMO_MODE=True">
+                <i class="bi bi-stars"></i> Demo Mode
+            </span>
+        {% else %}
+            <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-3 py-2 d-none d-sm-inline-flex align-items-center gap-1">
+                <i class="bi bi-lightning-charge-fill"></i> Grok AI Ready
+            </span>
+        {% endif %}
+        <a href="{% url 'resumes:upload' %}" class="btn btn-brand btn-sm d-none d-md-inline-flex align-items-center gap-1">
+            <i class="bi bi-cloud-arrow-up"></i> Upload Resume
+        </a>
+        <div class="dropdown">
+            <button class="btn btn-light border rounded-pill px-3 py-1 d-flex align-items-center gap-2 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="brand-logo-mark" style="width: 28px; height: 28px; font-size: 0.85rem;">
+                    {{ user.profile.full_name|default:user.username|slice:":1"|upper }}
+                </span>
+                <span class="d-none d-md-inline small fw-semibold">{{ user.profile.full_name|default:user.username }}</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2">
+                <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="bi bi-person me-2"></i>Profile</a></li>
+                <li><a class="dropdown-item" href="{% url 'accounts:profile' %}#security-settings"><i class="bi bi-gear me-2"></i>Settings</a></li>
+                {% if IS_ADMIN_USER %}
+                    <li><a class="dropdown-item text-indigo fw-semibold" href="{% url 'core:admin_dashboard' %}"><i class="bi bi-shield-lock me-2"></i>Admin Panel</a></li>
+                {% endif %}
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <form method="post" action="{% url 'accounts:logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i>Logout</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</header>
+{% else %}
+<nav class="navbar navbar-expand-lg public-navbar sticky-top py-3">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-navy" href="{% url 'core:landing' %}">
+            <span class="brand-logo-mark"><i class="bi bi-stars"></i></span>
+            <span>ResumeAI</span>
+        </a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#publicNavbar" aria-controls="publicNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="publicNavbar">
+            <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-3">
+                <li class="nav-item"><a class="nav-link fw-medium text-navy" href="{% url 'core:landing' %}#home">Home</a></li>
+                <li class="nav-item"><a class="nav-link fw-medium text-navy" href="{% url 'core:landing' %}#features">Features</a></li>
+                <li class="nav-item"><a class="nav-link fw-medium text-navy" href="{% url 'core:landing' %}#how-it-works">How It Works</a></li>
+                <li class="nav-item"><a class="nav-link fw-medium text-navy" href="{% url 'core:landing' %}#about">About</a></li>
+            </ul>
+            <div class="d-flex align-items-center gap-2">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'dashboard:index' %}" class="btn btn-brand btn-sm px-3">Go to Dashboard</a>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="btn btn-outline-brand btn-sm px-3">Login</a>
+                    <a href="{% url 'accounts:register' %}" class="btn btn-brand btn-sm px-3">Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+{% endif %}

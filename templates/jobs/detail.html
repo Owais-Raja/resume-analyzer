@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ job.title }} - Job Details{% endblock %}
+{% block page_heading %}Job Details &amp; Compatibility{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="saas-card p-4 p-md-5 mb-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+                <div>
+                    {% if job.is_sample %}
+                        <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle rounded-pill mb-2">Sample Opportunity (Seeded Demo Listing)</span>
+                    {% endif %}
+                    <h3 class="fw-bold mb-1">{{ job.title }}</h3>
+                    <div class="fw-semibold text-indigo">{{ job.company }}</div>
+                </div>
+                {% if match %}
+                    <div class="text-center p-3 rounded-4 bg-light border">
+                        <div class="small text-muted">Resume Match</div>
+                        <div class="fs-2 fw-bold text-indigo lh-1">{{ match.match_score }}%</div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="d-flex flex-wrap gap-3 small text-muted mb-4 pb-3 border-bottom">
+                <span><i class="bi bi-geo-alt me-1"></i>{{ job.location }}</span>
+                <span><i class="bi bi-laptop me-1"></i>{{ job.work_mode }}</span>
+                <span><i class="bi bi-clock me-1"></i>{{ job.employment_type }}</span>
+                <span><i class="bi bi-award me-1"></i>{{ job.experience }}</span>
+                {% if job.salary_range %}
+                    <span class="text-success fw-semibold"><i class="bi bi-cash me-1"></i>{{ job.salary_range }}</span>
+                {% endif %}
+                <span><i class="bi bi-calendar3 me-1"></i>Posted {{ job.created_at|date:"M d, Y" }}</span>
+            </div>
+
+            <h6 class="fw-bold mb-2">Role Description</h6>
+            <p class="text-secondary small lh-lg mb-4">{{ job.description }}</p>
+
+            {% if job.education_requirement %}
+                <h6 class="fw-bold mb-2">Education</h6>
+                <p class="text-secondary small mb-4">{{ job.education_requirement }}</p>
+            {% endif %}
+
+            <h6 class="fw-bold mb-2">Required Skills</h6>
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                {% for skill in job.required_skills %}
+                    <span class="skill-chip skill-chip-neutral">{{ skill }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+                {% if existing_application %}
+                    <a href="{% url 'applications:update' existing_application.pk %}" class="btn btn-outline-brand">
+                        <i class="bi bi-check2-circle me-1"></i>Tracked ({{ existing_application.status }}) - Update
+                    </a>
+                {% else %}
+                    <a href="{% url 'applications:add' %}?job_id={{ job.pk }}" class="btn btn-brand">
+                        <i class="bi bi-bookmark-plus me-1"></i>Add to Application Tracker
+                    </a>
+                {% endif %}
+                {% if job.application_url %}
+                    <a href="{{ job.application_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-light border">
+                        External Link <i class="bi bi-box-arrow-up-right ms-1"></i>
+                    </a>
+                {% endif %}
+                <a href="{% url 'jobs:list' %}" class="btn btn-light border ms-auto">Back to Jobs</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="saas-card p-4">
+            <h6 class="fw-bold mb-3"><i class="bi bi-magic text-indigo me-2"></i>Resume Match Breakdown</h6>
+            {% if match %}
+                <p class="small text-muted mb-3">Evaluated against <strong>{{ latest_resume.title }} (v{{ latest_resume.version }})</strong></p>
+
+                <div class="mb-3">
+                    <div class="small fw-semibold text-success mb-2">Matching Skills ({{ match.matched_skills|length }})</div>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for s in match.matched_skills %}
+                            <span class="skill-chip skill-chip-matched">{{ s }}</span>
+                        {% empty %}
+                            <span class="text-muted small">No required skills matched.</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="small fw-semibold text-danger mb-2">Missing Skills ({{ match.missing_skills|length }})</div>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for s in match.missing_skills %}
+                            <span class="skill-chip skill-chip-missing">{{ s }}</span>
+                        {% empty %}
+                            <span class="text-muted small">All listed required skills matched!</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="small fw-semibold text-muted mb-1">Relevant Experience</div>
+                    <p class="small bg-light p-2 rounded-3 mb-0">{{ match.relevant_experience }}</p>
+                </div>
+
+                <div>
+                    <div class="small fw-semibold text-muted mb-1">Improvement Suggestions</div>
+                    <ul class="small ps-3 mb-0">
+                        {% for tip in match.improvement_suggestions %}
+                            <li class="mb-1">{{ tip }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% else %}
+                <p class="text-muted small mb-3">Upload a text-based PDF or DOCX resume to compute your compatibility score for this role.</p>
+                <a href="{% url 'resumes:upload' %}" class="btn btn-brand btn-sm w-100">Upload Resume</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Browse Jobs - AI Resume Analyzer{% endblock %}
+{% block page_heading %}Browse Job Opportunities{% endblock %}
+
+{% block content %}
+<div class="saas-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h5 class="fw-bold mb-1">Curated &amp; Sample Job Listings</h5>
+            <p class="text-muted small mb-0">Listings marked as <strong>Sample Opportunity</strong> are seeded academic sample jobs, not live external vacancies.</p>
+        </div>
+        <a href="{% url 'jobs:match' %}" class="btn btn-brand"><i class="bi bi-magic me-1"></i>Match With My Resume</a>
+    </div>
+
+    <form method="get" class="row g-3">
+        <div class="col-md-3">
+            <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Job title or company...">
+        </div>
+        <div class="col-md-2">
+            <input type="text" name="location" value="{{ filters.location }}" class="form-control" placeholder="Location...">
+        </div>
+        <div class="col-md-2">
+            <select name="work_mode" class="form-select">
+                <option value="">All Work Modes</option>
+                {% for val, label in work_mode_choices %}
+                    <option value="{{ val }}" {% if filters.work_mode == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="experience" class="form-select">
+                <option value="">All Experience</option>
+                <option value="entry" {% if filters.experience == 'entry' %}selected{% endif %}>Entry (0-1 yrs)</option>
+                <option value="mid" {% if filters.experience == 'mid' %}selected{% endif %}>Mid (2-4 yrs)</option>
+                <option value="senior" {% if filters.experience == 'senior' %}selected{% endif %}>Senior (5+ yrs)</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <input type="number" name="min_salary" value="{{ filters.min_salary }}" class="form-control" placeholder="Min Salary ($)">
+        </div>
+        <div class="col-md-1 d-grid">
+            <button type="submit" class="btn btn-outline-brand">Filter</button>
+        </div>
+    </form>
+</div>
+
+{% if job_items %}
+<div class="row g-4">
+    {% for entry in job_items %}
+    {% with job=entry.job match=entry.match %}
+    <div class="col-md-6 col-xl-4">
+        <div class="saas-card saas-card-hover p-4 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <div>
+                    {% if job.is_sample %}
+                        <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle rounded-pill mb-1">Sample Opportunity</span>
+                    {% endif %}
+                    <h5 class="fw-bold mb-1">{{ job.title }}</h5>
+                    <div class="small fw-semibold text-indigo">{{ job.company }}</div>
+                </div>
+                {% if match %}
+                    <span class="badge bg-brand-gradient rounded-pill px-3 py-2">{{ match.match_score }}% Match</span>
+                {% endif %}
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 small text-muted my-2">
+                <span><i class="bi bi-geo-alt me-1"></i>{{ job.location }}</span>
+                <span><i class="bi bi-laptop me-1"></i>{{ job.work_mode }}</span>
+                <span><i class="bi bi-briefcase me-1"></i>{{ job.experience }}</span>
+                <span><i class="bi bi-clock me-1"></i>{{ job.employment_type }}</span>
+            </div>
+
+            {% if job.salary_range %}
+                <div class="small fw-semibold text-success mb-2"><i class="bi bi-cash-stack me-1"></i>{{ job.salary_range }}</div>
+            {% endif %}
+
+            <p class="small text-secondary mb-3">{{ job.description|truncatewords:24 }}</p>
+
+            <div class="d-flex flex-wrap gap-1 mb-3">
+                {% for skill in job.required_skills|slice:":5" %}
+                    <span class="skill-chip skill-chip-neutral">{{ skill }}</span>
+                {% endfor %}
+            </div>
+
+            <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                <small class="text-muted">Posted {{ job.created_at|date:"M d, Y" }}</small>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'applications:add' %}?job_id={{ job.pk }}" class="btn btn-sm btn-light border">Track</a>
+                    <a href="{% url 'jobs:detail' job.pk %}" class="btn btn-sm btn-brand">View &amp; Match</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endwith %}
+    {% endfor %}
+</div>
+{% else %}
+<div class="saas-card p-5 text-center">
+    <h5 class="fw-bold mb-2">No Matching Jobs Found</h5>
+    <p class="text-muted small mb-3">Try clearing your filters or ask an administrator to seed sample jobs via <code>python manage.py seed_jobs</code>.</p>
+    <a href="{% url 'jobs:list' %}" class="btn btn-outline-brand">Reset Filters</a>
+</div>
+{% endif %}
+{% endblock %}

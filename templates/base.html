@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI Resume Analyzer &amp; Job Matcher{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{% static 'css/styles.css' %}" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% block layout %}
+        {% if user.is_authenticated and use_sidebar|default:True %}
+            <div class="app-shell">
+                {% include 'partials/sidebar.html' %}
+                <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+                <div class="app-main">
+                    {% include 'partials/navbar.html' with is_app_topbar=True %}
+                    <main class="container-fluid px-3 px-lg-4 py-4 flex-grow-1">
+                        {% include 'partials/messages.html' %}
+                        {% block content %}{% endblock %}
+                    </main>
+                    {% include 'partials/footer.html' %}
+                </div>
+            </div>
+        {% else %}
+            <div class="d-flex flex-column min-vh-100">
+                {% include 'partials/navbar.html' with is_app_topbar=False %}
+                <main class="flex-grow-1">
+                    {% block public_messages %}
+                        {% if messages %}
+                            <div class="container mt-3">
+                                {% include 'partials/messages.html' %}
+                            </div>
+                        {% endif %}
+                    {% endblock %}
+                    {% block public_content %}{% endblock %}
+                </main>
+                {% include 'partials/footer.html' %}
+            </div>
+        {% endif %}
+    {% endblock %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <script src="{% static 'js/app.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

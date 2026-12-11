@@ -1,0 +1,70 @@
+<aside class="app-sidebar" id="appSidebar">
+    <div class="p-3 border-bottom d-flex align-items-center justify-content-between">
+        <a href="{% url 'dashboard:index' %}" class="d-flex align-items-center gap-2 text-decoration-none">
+            <span class="brand-logo-mark"><i class="bi bi-stars"></i></span>
+            <div>
+                <div class="fw-bold text-navy lh-1">ResumeAI</div>
+                <small class="text-muted" style="font-size: 0.72rem;">Career Intelligence</small>
+            </div>
+        </a>
+    </div>
+
+    <div class="flex-grow-1 overflow-y-auto p-2">
+        <div class="sidebar-section-label">Workspace</div>
+        <nav class="d-flex flex-column gap-1">
+            <a href="{% url 'dashboard:index' %}" class="sidebar-nav-link {% if request.resolver_match.app_name == 'dashboard' %}active{% endif %}">
+                <i class="bi bi-grid-1x2-fill"></i> Overview
+            </a>
+            <a href="{% url 'resumes:list' %}" class="sidebar-nav-link {% if request.resolver_match.app_name == 'resumes' %}active{% endif %}">
+                <i class="bi bi-file-earmark-person-fill"></i> My Resumes
+            </a>
+            <a href="{% url 'analyzer:index' %}" class="sidebar-nav-link {% if request.resolver_match.app_name == 'analyzer' and request.resolver_match.url_name != 'history' and request.resolver_match.url_name != 'compare' %}active{% endif %}">
+                <i class="bi bi-cpu-fill"></i> Resume Analyzer
+            </a>
+            <a href="{% url 'analyzer:history' %}" class="sidebar-nav-link {% if request.resolver_match.url_name == 'history' or request.resolver_match.url_name == 'compare' %}active{% endif %}">
+                <i class="bi bi-clock-history"></i> Analysis History
+            </a>
+        </nav>
+
+        <div class="sidebar-section-label mt-2">Opportunities</div>
+        <nav class="d-flex flex-column gap-1">
+            <a href="{% url 'jobs:match' %}" class="sidebar-nav-link {% if request.resolver_match.url_name == 'match' or request.resolver_match.url_name == 'recommended' %}active{% endif %}">
+                <i class="bi bi-magic"></i> Job Matcher
+            </a>
+            <a href="{% url 'jobs:list' %}" class="sidebar-nav-link {% if request.resolver_match.app_name == 'jobs' and request.resolver_match.url_name != 'match' and request.resolver_match.url_name != 'recommended' %}active{% endif %}">
+                <i class="bi bi-briefcase-fill"></i> Browse Jobs
+            </a>
+            <a href="{% url 'applications:list' %}" class="sidebar-nav-link {% if request.resolver_match.app_name == 'applications' %}active{% endif %}">
+                <i class="bi bi-kanban-fill"></i> My Applications
+            </a>
+        </nav>
+
+        {% if IS_ADMIN_USER %}
+        <div class="sidebar-section-label mt-2">Administration</div>
+        <nav class="d-flex flex-column gap-1">
+            <a href="{% url 'core:admin_dashboard' %}" class="sidebar-nav-link {% if 'admin_panel' in request.path or 'admin-panel' in request.path %}active{% endif %}">
+                <i class="bi bi-shield-lock-fill"></i> Admin Panel
+            </a>
+        </nav>
+        {% endif %}
+
+        <div class="sidebar-section-label mt-2">Account</div>
+        <nav class="d-flex flex-column gap-1">
+            <a href="{% url 'accounts:profile' %}" class="sidebar-nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+                <i class="bi bi-person-circle"></i> Profile
+            </a>
+            <a href="{% url 'accounts:profile' %}#security-settings" class="sidebar-nav-link">
+                <i class="bi bi-sliders"></i> Settings
+            </a>
+        </nav>
+    </div>
+
+    <div class="p-3 border-top">
+        <form method="post" action="{% url 'accounts:logout' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-light border w-100 d-flex align-items-center justify-content-center gap-2 text-danger fw-semibold">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </button>
+        </form>
+    </div>
+</aside>

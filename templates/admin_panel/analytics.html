@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Analytics - AI Resume Analyzer{% endblock %}
+{% block page_heading %}Admin: Platform Analytics{% endblock %}
+
+{% block content %}
+{% include 'admin_panel/nav.html' %}
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="saas-card p-4">
+            <div class="small text-muted">Total Job Matches Computed</div>
+            <div class="stat-value">{{ total_matches }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="saas-card p-4">
+            <div class="small text-muted">Average Job Match Score</div>
+            <div class="stat-value text-indigo">{{ avg_match_score }}%</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="saas-card p-4">
+            <div class="small text-muted">Total Resume Analyses</div>
+            <div class="stat-value">{{ total_analyses }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="saas-card p-4 h-100">
+            <h6 class="fw-bold mb-3">Popular Target Job Roles</h6>
+            <div style="height: 260px;">
+                <canvas id="adminRolesChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="saas-card p-4 h-100">
+            <h6 class="fw-bold mb-3">Most Common Extracted Skills</h6>
+            <div style="height: 260px;">
+                <canvas id="adminSkillsChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="saas-card p-4">
+    <h6 class="fw-bold mb-3">Application Funnel Overview</h6>
+    <div class="row g-3">
+        {% for item in app_counts %}
+        <div class="col-sm-4 col-md-2">
+            <div class="p-3 rounded-3 bg-light border text-center">
+                <div class="small text-muted">{{ item.status }}</div>
+                <div class="fs-4 fw-bold text-navy">{{ item.total }}</div>
+            </div>
+        </div>
+        {% empty %}
+        <p class="text-muted small mb-0">No application data yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const roleLabels = {{ role_labels_json|safe }};
+    const roleValues = {{ role_values_json|safe }};
+    const skillLabels = {{ skill_labels_json|safe }};
+    const skillValues = {{ skill_values_json|safe }};
+
+    const roleCtx = document.getElementById('adminRolesChart');
+    if (roleCtx) {
+        new Chart(roleCtx, {
+            type: 'bar',
+            data: {
+                labels: roleLabels.length ? roleLabels : ['No Analyses Yet'],
+                datasets: [{
+                    label: 'Analyses Count',
+                    data: roleValues.length ? roleValues : [0],
+                    backgroundColor: '#4f46e5',
+                    borderRadius: 6
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+    }
+
+    const skillCtx = document.getElementById('adminSkillsChart');
+    if (skillCtx) {
+        new Chart(skillCtx, {
+            type: 'bar',
+            data: {
+                labels: skillLabels.length ? skillLabels : ['No Skills Extracted Yet'],
+                datasets: [{
+                    label: 'Occurrences',
+                    data: skillValues.length ? skillValues : [0],
+                    backgroundColor: '#7c3aed',
+                    borderRadius: 6
+                }]
+            },
+            options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+    }
+});
+</script>
+{% endblock %}

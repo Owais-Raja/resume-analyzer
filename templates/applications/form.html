@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if is_edit %}Edit Application{% else %}Add Application{% endif %} - AI Resume Analyzer{% endblock %}
+{% block page_heading %}{% if is_edit %}Update Application{% else %}Add Job Application{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="saas-card p-4 p-md-5">
+            <h4 class="fw-bold mb-1">{% if is_edit %}Edit Application Details{% else %}Track a New Job Application{% endif %}</h4>
+            <p class="text-muted small mb-4">Keep track of your applied roles, resume versions, interview dates, and follow-up notes.</p>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% if linked_job %}
+                    <input type="hidden" name="job_id" value="{{ linked_job.pk }}">
+                {% endif %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Job Title</label>
+                        {{ form.job_title }}
+                        {% if form.job_title.errors %}<div class="text-danger small">{{ form.job_title.errors|join:", " }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Company</label>
+                        {{ form.company }}
+                        {% if form.company.errors %}<div class="text-danger small">{{ form.company.errors|join:", " }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Location</label>
+                        {{ form.location }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold">Resume Used</label>
+                        {{ form.resume }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Application Status</label>
+                        {{ form.status }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Applied Date</label>
+                        {{ form.applied_date }}
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Interview Date &amp; Time</label>
+                        {{ form.interview_date }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Application URL</label>
+                        {{ form.application_url }}
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label small fw-semibold">Notes</label>
+                        {{ form.notes }}
+                    </div>
+                </div>
+                <div class="mt-4 d-flex justify-content-between">
+                    <a href="{% url 'applications:list' %}" class="btn btn-light border">Cancel</a>
+                    <button type="submit" class="btn btn-brand px-4">
+                        <i class="bi bi-check2-circle me-1"></i>{% if is_edit %}Save Changes{% else %}Save Application{% endif %}
+                    </button>
+                </div>
+            </form>
+
+            {% if is_edit and application.status_history %}
+            <hr class="my-4">
+            <h6 class="fw-bold mb-3">Application Status History</h6>
+            <div class="d-flex flex-column gap-2 small">
+                {% for entry in application.status_history %}
+                <div class="p-2 px-3 rounded-3 bg-light border d-flex justify-content-between">
+                    <span><strong>{{ entry.status }}</strong> &ndash; {{ entry.note }}</span>
+                    <span class="text-muted">{{ entry.changed_at }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

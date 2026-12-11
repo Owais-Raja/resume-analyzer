@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+
+{% block title %}My Applications - AI Resume Analyzer{% endblock %}
+{% block page_heading %}Job Application Tracker{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h4 class="fw-bold mb-1">Track Your Job Applications</h4>
+        <p class="text-muted small mb-0">Monitor application stages, interview dates, and recruiter notes.</p>
+    </div>
+    <a href="{% url 'applications:add' %}" class="btn btn-brand">
+        <i class="bi bi-plus-lg me-1"></i>Add Application
+    </a>
+</div>
+
+<!-- Chart + Filter Bar -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="saas-card p-4 h-100">
+            <h6 class="fw-bold mb-3">Application Status Distribution</h6>
+            <div style="height: 220px;">
+                <canvas id="trackerStatusChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="saas-card p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+                <h6 class="fw-bold mb-3">Filter by Status</h6>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'applications:list' %}" class="btn btn-sm {% if not status_filter %}btn-brand{% else %}btn-light border{% endif %}">All</a>
+                    {% for val, label in status_choices %}
+                        <a href="?status={{ val }}" class="btn btn-sm {% if status_filter == val %}btn-brand{% else %}btn-light border{% endif %}">
+                            {{ label }}
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="alert alert-light border small text-muted mt-3 mb-0">
+                <i class="bi bi-info-circle text-indigo me-1"></i>
+                Use the inline status dropdown in the table below to quickly update any application stage and automatically record status history.
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Applications Table -->
+<div class="saas-card p-4">
+    {% if applications %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light small">
+                    <tr>
+                        <th>Role &amp; Company</th>
+                        <th>Resume Used</th>
+                        <th>Status</th>
+                        <th>Applied Date</th>
+                        <th>Interview Date</th>
+                        <th>History</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="small">
+                    {% for app in applications %}
+                    <tr>
+                        <td>
+                            <div class="fw-bold text-navy">{{ app.job_title }}</div>
+                            <div class="text-muted">{{ app.company }}{% if app.location %} &bull; {{ app.location }}{% endif %}</div>
+                            {% if app.notes %}
+                                <div class="text-secondary mt-1 fst-italic">{{ app.notes|truncatewords:12 }}</div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if app.resume %}
+                                {{ app.resume.title }} (v{{ app.resume.version }})
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td style="min-width: 170px;">
+                            <form method="post" action="{% url 'applications:update' app.pk %}" class="d-flex gap-1">
+                                {% csrf_token %}
+                                <input type="hidden" name="quick_status_only" value="1">
+                                <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                                    {% for val, label in status_choices %}
+                                        <option value="{{ val }}" {% if app.status == val %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </form>
+                        </td>
+                        <td>{{ app.applied_date|date:"M d, Y"|default:"-" }}</td>
+                        <td>{{ app.interview_date|date:"M d, Y H:i"|default:"-" }}</td>
+                        <td>
+                            {% if app.status_history %}
+                                <span class="badge bg-light text-dark border" title="Last update: {{ app.status_history.0.changed_at }}">
+                                    {{ app.status_history|length }} event{{ app.status_history|length|pluralize }}
+                                </span>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                <a href="{% url 'applications:update' app.pk %}" class="btn btn-sm btn-light border" title="Edit details"><i class="bi bi-pencil"></i></a>
+                                <form method="post" action="{% url 'applications:delete' app.pk %}" onsubmit="return confirm('Delete this application?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="text-center py-5">
+            <p class="text-muted mb-3">No job applications tracked yet.</p>
+            <a href="{% url 'applications:add' %}" class="btn btn-brand">Add Your First Application</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const ctx = document.getElementById('trackerStatusChart');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: {{ chart_labels_json|safe }},
+                datasets: [{
+                    label: 'Applications',
+                    data: {{ chart_values_json|safe }},
+                    backgroundColor: ['#64748b', '#4f46e5', '#0ea5e9', '#7c3aed', '#ef4444', '#10b981'],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
+                plugins: { legend: { display: false } }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

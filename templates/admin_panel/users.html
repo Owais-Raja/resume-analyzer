@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin User Management - AI Resume Analyzer{% endblock %}
+{% block page_heading %}Admin: User Management{% endblock %}
+
+{% block content %}
+{% include 'admin_panel/nav.html' %}
+
+<div class="saas-card p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <h5 class="fw-bold mb-0">Registered Accounts ({{ users_list|length }})</h5>
+        <form method="get" class="d-flex gap-2">
+            <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search name, username, email...">
+            <button type="submit" class="btn btn-sm btn-outline-brand">Search</button>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr>
+                    <th>Full Name</th>
+                    <th>Username / Email</th>
+                    <th>Role</th>
+                    <th>Preferred Role</th>
+                    <th>Status</th>
+                    <th>Joined</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users_list %}
+                <tr>
+                    <td class="fw-semibold">{{ u.profile.full_name|default:u.username }}</td>
+                    <td>
+                        <div>{{ u.username }}</div>
+                        <div class="text-muted">{{ u.email }}</div>
+                    </td>
+                    <td><span class="badge bg-primary-subtle text-primary">{{ u.profile.get_role_display }}</span></td>
+                    <td>{{ u.profile.preferred_role|default:"-" }}</td>
+                    <td>
+                        {% if u.is_active %}
+                            <span class="badge bg-success-subtle text-success">Active</span>
+                        {% else %}
+                            <span class="badge bg-danger-subtle text-danger">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-muted">{{ u.date_joined|date:"M d, Y" }}</td>
+                    <td class="text-end">
+                        {% if not u.is_superuser and u != request.user %}
+                        <form method="post" action="{% url 'core:admin_user_toggle' u.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm {% if u.is_active %}btn-outline-danger{% else %}btn-outline-success{% endif %}">
+                                {% if u.is_active %}Deactivate{% else %}Activate{% endif %}
+                            </button>
+                        </form>
+                        {% else %}
+                            <span class="text-muted">Protected</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

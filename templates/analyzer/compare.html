@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Compare Resume Reports - AI Resume Analyzer{% endblock %}
+{% block page_heading %}Compare Resume Versions{% endblock %}
+
+{% block content %}
+<div class="saas-card p-4 mb-4">
+    <h5 class="fw-bold mb-3">Select Two Reports to Compare</h5>
+    {% if analyses|length >= 2 %}
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label small fw-semibold">Previous / Baseline Report</label>
+            <select name="left" class="form-select">
+                {% for a in analyses %}
+                    <option value="{{ a.pk }}" {% if left_report and left_report.pk == a.pk %}selected{% endif %}>
+                        {{ a.resume.title }} (v{{ a.resume.version }}) - {{ a.target_role }} [{{ a.ats_score }}%]
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-5">
+            <label class="form-label small fw-semibold">Current / Updated Report</label>
+            <select name="right" class="form-select">
+                {% for a in analyses %}
+                    <option value="{{ a.pk }}" {% if right_report and right_report.pk == a.pk %}selected{% endif %}>
+                        {{ a.resume.title }} (v{{ a.resume.version }}) - {{ a.target_role }} [{{ a.ats_score }}%]
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-brand w-100">Compare</button>
+        </div>
+    </form>
+    {% else %}
+        <p class="text-muted small mb-0">Run at least two resume analyses (for example on v1 and v2 of your resume) to compare improvements side-by-side.</p>
+    {% endif %}
+</div>
+
+{% if comparison %}
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="saas-card p-4 text-center">
+            <div class="small text-muted mb-1">Previous Score</div>
+            <div class="stat-value">{{ comparison.previous_score }}%</div>
+            <div class="small text-muted mt-1">{{ left_report.resume.title }} (v{{ left_report.resume.version }})</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="saas-card p-4 text-center">
+            <div class="small text-muted mb-1">Current Score</div>
+            <div class="stat-value text-indigo">{{ comparison.current_score }}%</div>
+            <div class="small text-muted mt-1">{{ right_report.resume.title }} (v{{ right_report.resume.version }})</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="saas-card p-4 text-center">
+            <div class="small text-muted mb-1">Score Improvement</div>
+            <div class="stat-value {% if comparison.score_delta >= 0 %}text-success{% else %}text-danger{% endif %}">
+                {% if comparison.score_delta >= 0 %}+{% endif %}{{ comparison.score_delta }} pts
+            </div>
+            <div class="small text-muted mt-1">Between selected versions</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="saas-card p-4 h-100">
+            <h6 class="fw-bold text-success mb-3">New Skills Gained</h6>
+            <div class="d-flex flex-wrap gap-2">
+                {% for s in comparison.new_skills %}
+                    <span class="skill-chip skill-chip-matched">{{ s }}</span>
+                {% empty %}
+                    <span class="text-muted small">No new matched skills detected vs baseline.</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="saas-card p-4 h-100">
+            <h6 class="fw-bold text-indigo mb-3">New Keywords Added</h6>
+            <div class="d-flex flex-wrap gap-2">
+                {% for k in comparison.new_keywords %}
+                    <span class="skill-chip skill-chip-neutral">{{ k }}</span>
+                {% empty %}
+                    <span class="text-muted small">No new keywords detected vs baseline.</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="saas-card p-4 h-100">
+            <h6 class="fw-bold text-danger mb-3">Remaining Skill Gaps</h6>
+            <div class="d-flex flex-wrap gap-2">
+                {% for g in comparison.remaining_gaps %}
+                    <span class="skill-chip skill-chip-missing">{{ g }}</span>
+                {% empty %}
+                    <span class="text-muted small">No remaining gaps!</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

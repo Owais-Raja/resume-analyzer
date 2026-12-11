@@ -1,0 +1,321 @@
+:root {
+    --brand-indigo: #4f46e5;
+    --brand-purple: #7c3aed;
+    --brand-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    --navy-900: #0f172a;
+    --navy-800: #1e293b;
+    --slate-600: #475569;
+    --slate-500: #64748b;
+    --bg-light: #f8fafc;
+    --border-subtle: #e2e8f0;
+    --card-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+    --card-shadow-hover: 0 10px 28px rgba(79, 70, 229, 0.12);
+    --sidebar-width: 265px;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    color: var(--navy-900);
+    background-color: var(--bg-light);
+    overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    color: var(--navy-900);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.text-navy {
+    color: var(--navy-900) !important;
+}
+
+.text-indigo {
+    color: var(--brand-indigo) !important;
+}
+
+.bg-brand-gradient {
+    background: var(--brand-gradient) !important;
+    color: #fff !important;
+}
+
+.btn-brand {
+    background: var(--brand-gradient);
+    border: none;
+    color: #fff;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 0.625rem 1.35rem;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+}
+
+.btn-brand:hover, .btn-brand:focus {
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(79, 70, 229, 0.28);
+}
+
+.btn-outline-brand {
+    border: 1.5px solid var(--brand-indigo);
+    color: var(--brand-indigo);
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 0.6rem 1.3rem;
+    background: #fff;
+    transition: all 0.18s ease;
+}
+
+.btn-outline-brand:hover {
+    background: rgba(79, 70, 229, 0.08);
+    color: var(--brand-indigo);
+}
+
+.saas-card {
+    background: #ffffff;
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.saas-card-hover:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--card-shadow-hover);
+}
+
+.brand-logo-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: var(--brand-gradient);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+}
+
+/* Public Navbar & Hero */
+.public-navbar {
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.hero-section {
+    background: radial-gradient(circle at 85% 15%, rgba(124, 58, 237, 0.10), transparent 40%),
+                radial-gradient(circle at 10% 80%, rgba(79, 70, 229, 0.09), transparent 40%),
+                #ffffff;
+    padding: 5rem 0 4.5rem;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.hero-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    background: rgba(79, 70, 229, 0.08);
+    color: var(--brand-indigo);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.icon-badge {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: rgba(79, 70, 229, 0.1);
+    color: var(--brand-indigo);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+}
+
+/* Dashboard Layout */
+.app-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.app-sidebar {
+    width: var(--sidebar-width);
+    background: #ffffff;
+    border-right: 1px solid var(--border-subtle);
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1030;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.25s ease;
+}
+
+.app-main {
+    margin-left: var(--sidebar-width);
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-topbar {
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0.85rem 1.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+
+.sidebar-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.65rem 1rem;
+    border-radius: 10px;
+    color: var(--slate-600);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.92rem;
+    transition: all 0.15s ease;
+}
+
+.sidebar-nav-link:hover {
+    background: #f1f5f9;
+    color: var(--navy-900);
+}
+
+.sidebar-nav-link.active {
+    background: rgba(79, 70, 229, 0.1);
+    color: var(--brand-indigo);
+    font-weight: 600;
+}
+
+.sidebar-section-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--slate-500);
+    font-weight: 700;
+    padding: 0.75rem 1rem 0.35rem;
+}
+
+/* Circular Progress Indicator */
+.ats-ring-wrapper {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ats-ring-svg {
+    transform: rotate(-90deg);
+    width: 150px;
+    height: 150px;
+}
+
+.ats-ring-bg {
+    fill: none;
+    stroke: #e2e8f0;
+    stroke-width: 12;
+}
+
+.ats-ring-progress {
+    fill: none;
+    stroke-width: 12;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.8s ease;
+}
+
+.ats-ring-label {
+    position: absolute;
+    text-align: center;
+}
+
+/* Drag and Drop Zone */
+.drop-zone {
+    border: 2px dashed #cbd5e1;
+    border-radius: 16px;
+    background: #f8fafc;
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.drop-zone:hover, .drop-zone.dragover {
+    border-color: var(--brand-indigo);
+    background: rgba(79, 70, 229, 0.04);
+}
+
+/* Skill Badges */
+.skill-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+.skill-chip-matched {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.skill-chip-missing {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.skill-chip-neutral {
+    background: #eef2ff;
+    color: #3730a3;
+}
+
+.skill-chip-soft {
+    background: #f3e8ff;
+    color: #6b21a8;
+}
+
+/* Responsive Sidebar Drawer */
+@media (max-width: 991.98px) {
+    .app-sidebar {
+        transform: translateX(-100%);
+    }
+    .app-sidebar.show {
+        transform: translateX(0);
+        box-shadow: 0 0 40px rgba(15, 23, 42, 0.22);
+    }
+    .app-main {
+        margin-left: 0;
+    }
+}
+
+.sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 1025;
+}
+
+.sidebar-backdrop.show {
+    display: block;
+}
+
+.stat-value {
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: var(--navy-900);
+    line-height: 1.2;
+}
